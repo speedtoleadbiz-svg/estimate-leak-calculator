@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contractor Missed-Lead Leak Calculator | Speed-to-Lead Responder</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(249, 115, 22, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(249, 115, 22, 0.4);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .input-group {
+      margin-bottom: 22px;
+    }
+
+    .input-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 12px;
+    }
+
+    label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .value-pill {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 15px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    select {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .stat-box.highlight {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-number {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-box.highlight .stat-number {
+      color: #f87171;
+    }
+
+    .annual-banner {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .annual-banner span {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .annual-banner strong {
+      font-size: 22px;
+      color: var(--accent);
+    }
+
+    .disclaimer {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 14px;
+      line-height: 1.45;
+    }
+
+    .cta-card {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 1px solid rgba(249, 115, 22, 0.45);
+      border-radius: 14px;
+      padding: 22px;
+      text-align: center;
+    }
+
+    .cta-card h2 {
+      font-size: 19px;
+      margin-bottom: 8px;
+    }
+
+    .cta-card p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 13px 22px;
+      border-radius: 10px;
+      transition: background 0.2s ease;
+    }
+
+    .cta-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .cta-note {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Free Contractor Benchmark Tool</div>
+      <h1>3-Number Estimate Leak Calculator</h1>
+      <p class="subtitle">See how after-hours and job-site reply delays affect your booked on-site estimates.</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <div class="label-row">
+          <label for="leadsSlider">1. Monthly website estimate requests</label>
+          <span class="value-pill" id="leadsVal">20 leads / mo</span>
+        </div>
+        <input type="range" id="leadsSlider" min="5" max="100" step="1" value="20" />
+      </div>
+
+      <div class="input-group">
+        <div class="label-row">
+          <label for="replySpeed">2. Typical time to send first reply</label>
+        </div>
+        <select id="replySpeed">
+          <option value="0.03">Under 5 minutes</option>
+          <option value="0.07">5 to 30 minutes</option>
+          <option value="0.12">30 to 60 minutes</option>
+          <option value="0.17">1 to 2 hours</option>
+          <option value="0.22" selected>2 to 6 hours</option>
+          <option value="0.27">6 hours or more, same day</option>
+          <option value="0.32">Next business day or later</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <div class="label-row">
+          <label for="jobValueSlider">3. Average value of 1 booked job</label>
+          <span class="value-pill" id="jobValueVal">$4,500</span>
+        </div>
+        <input type="range" id="jobValueSlider" min="500" max="25000" step="250" value="4500" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="results-grid">
+        <div class="stat-box highlight">
+          <div class="stat-label">Est. Jobs Lost to Slow Replies</div>
+          <div class="stat-number" id="missedJobsOut"></div>
+        </div>
+      </div>
+
+      <div class="annual-banner">
+        <span>Illustrative Monthly Revenue at Risk:</span>
+        <strong id="monthlyGapOut"></strong>
+      </div>
+
+      <p class="disclaimer">
+        <strong>Illustration only:</strong> These rates are our own assumptions, not industry data. We assume a 35.00% close rate, and that slower replies lose a share of requests: 3.00% (under 5 minutes), 7.00%, 12.00%, 17.00%, 22.00%, 27.00%, up to 32.00% (next business day or later). Jobs lost = requests x share lost x close rate. Your results will differ.
+      </p>
+    </div>
+
+    <div class="cta-card">
+      <h2>Want to test plugging this leak on your real website form?</h2>
+      <p>
+        We offer a scoped <strong>14-day pilot</strong> (starting with 7 days in Calibration Mode where every plain-text draft goes to your inbox first). Never quotes prices or start dates.
+      </p>
+      <a href="mailto:speedtoleadbiz@gmail.com?subject=14-day%20pilot" class="cta-btn">
+        Ask About the 14-Day Scoped Pilot
+      </a>
+      <span class="cta-note">No long-term contract &bull; Uses your existing business email & calendar link</span>
+    </div>
+  </div>
+
+  <script>
+    const leadsSlider = document.getElementById("leadsSlider");
+    const replySpeed = document.getElementById("replySpeed");
+    const jobValueSlider = document.getElementById("jobValueSlider");
+
+    const leadsVal = document.getElementById("leadsVal");
+    const jobValueVal = document.getElementById("jobValueVal");
+    const missedJobsOut = document.getElementById("missedJobsOut");
+    const monthlyGapOut = document.getElementById("monthlyGapOut");
+
+    function formatUSD(amount) {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD"
+      }).format(amount);
+    }
+
+    function calculate() {
+      const leads = parseFloat(leadsSlider.value);
+      const decayFactor = parseFloat(replySpeed.value);
+      const jobValue = parseFloat(jobValueSlider.value);
+
+      leadsVal.textContent = `${leads} leads / mo`;
+      jobValueVal.textContent = formatUSD(jobValue);
+
+      // 35% close rate is an assumption; it must match the on-page disclaimer
+      const lostOpportunities = leads * decayFactor * 0.35;
+      const monthlyGap = lostOpportunities * jobValue;
+
+      missedJobsOut.textContent = `${lostOpportunities.toFixed(1)} jobs / mo`;
+      monthlyGapOut.textContent = `${formatUSD(monthlyGap)} / mo`;
+    }
+
+    leadsSlider.addEventListener("input", calculate);
+    replySpeed.addEventListener("change", calculate);
+    jobValueSlider.addEventListener("input", calculate);
+
+    calculate();
+  </script>
+</body>
+</html>
